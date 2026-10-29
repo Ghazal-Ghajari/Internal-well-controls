@@ -13,6 +13,8 @@
 # Framework: leave one plate out, as in B24 (predictors from the other 13 plates, uncorrected targets). For uncorrected
 # targets the three-way split of B16 only reduces the training plates, so its numbers (86% and 89%) are the comparison.
 # Needs: setup, cell 1 functions (contrast), Restore, B19c. ~3-6 minutes.
+# Fix after commit 105d9f3: the drug-key column is now 'drug_key' (it had the same name, 'drug', as the drug
+# predictor's correlation). Same seed, draws, predictors and decision rule.
 t0 = time.time()
 from scipy.stats import wilcoxon
 
@@ -77,7 +79,7 @@ for rname, fr in REFS.items():
     del Rt
     print(rname, f"{time.time() - t0:.0f}s", flush=True)
 
-EQ = pd.DataFrame(out, columns=["reference", "plate", "well", "drug", "line", "nonresponder", "k_drug", "n_pos",
+EQ = pd.DataFrame(out, columns=["reference", "plate", "well", "drug_key", "line", "nonresponder", "k_drug", "n_pos",
                                "pos_fewer_than_k", "drug", "pos_all", "pos_equal_n", "draw_win_share",
                                "drug_delta", "pos_all_delta", "pos_equal_n_delta"])
 EQ.to_csv(os.path.join(OUT_DIR, "benchmark_equal_n.csv.gz"), index=False)
