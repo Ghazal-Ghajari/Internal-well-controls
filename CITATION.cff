@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "internal-well-controls"
+version: 0.1.0
+date-released: 2026-10-30
+license: MIT
+repository-code: "https://github.com/Ghazal-Ghajari/internal-well-controls"
+authors:
+  - family-names: Ghajari
+    given-names: Ghazal
+  - family-names: Amsaad
+    given-names: Fathi
+  - family-names: Thirunarayan
+    given-names: Krishnaprasad
+preferred-citation:
+  type: unpublished
+  title: "Plate layout limits which perturbation responses can be separated from well effects in multiplexed single-cell screens"
+  authors:
+    - family-names: Ghajari
+      given-names: Ghazal
+    - family-names: Amsaad
+      given-names: Fathi
+    - family-names: Thirunarayan
+      given-names: Krishnaprasad
+  year: 2026
+  notes: "Manuscript in preparation"
