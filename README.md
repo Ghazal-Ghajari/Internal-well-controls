@@ -51,7 +51,7 @@ Each notebook writes its figures and tables to `results/cache/<notebook name>/`.
 | S11 | `aim2_extend_analysis` | `variance_test.png` |
 | S12 | `aim2_extend_analysis` (B26) | `min_controls_sensitivity.png` |
 
-**Mixed model and scVI.** Cells B1 to B7 at the end of `aim2_baselines.ipynb` add two baselines to Table 3: a linear mixed model with the well as a random effect (B1, B2) and scVI with the well as batch (B3 to B6), and redraw Figure S6 (B7). scVI runs in a separate Python environment that has `scvi-tools` (the paper used scvi-tools 0.14.6 with Python 3.9); set `SCVI_PY` in B3 to its Python. The fits run on a GPU if one is available (21 fits, about 3 minutes) and otherwise on the CPU (several hours).
+**Mixed model and scVI.** Cells B1 to B7 at the end of `aim2_baselines.ipynb` add two baselines to Table 3: a linear mixed model with the well as a random effect (B1, B2) and scVI with the well as batch (B3 to B6), and redraw Figure S6 (B7). scVI runs in a separate Python environment that has `scvi-tools` (the paper used scvi-tools 1.4.2 with Python 3.11); set `SCVI_PY` in B3 to its Python. The fits run on a GPU if one is available (21 fits, about 3 minutes) and otherwise on the CPU (several hours).
 
 **Threshold for internal controls.** The Tahoe-100M threshold was raised from five to eight by a sensitivity analysis fixed in advance (B26, tag `prespec-min-controls`). Cell B26c of `aim2_extend_analysis.ipynb` reruns the two-stage analyses at eight from the notebook's own cells and writes to `results/cache/aim2_extend_analysis_min8/`; the registered confirmatory test (B20) and the variance test (B23) stay at five, as specified.
 
