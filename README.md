@@ -2,7 +2,7 @@
 
 Code for the paper
 
-> Ghajari G., Amsaad F., Thirunarayan K. *Plate layout limits which perturbation responses can be separated from well effects in multiplexed single-cell screens.* (preprint link to be added)
+> Ghajari G., Thirunarayan K., Amsaad F. *Plate layout limits which perturbation responses can be separated from well effects in multiplexed single-cell screens.* (preprint link to be added)
 
 In multiplexed single-cell screens, several cell types or cell lines share a well. The paper shows that a technical signal shared by everything in a well is present in Parse PBMC and Tahoe-100M. It then asks what within-well centering removes, when it removes biology, and which perturbation responses the plate layout can separate from well effects at all.
 
