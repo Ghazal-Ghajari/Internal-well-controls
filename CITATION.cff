@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it and the paper below."
+title: "internal-well-controls: code and the iwc package"
+version: 0.1.0
+date-released: 2026-12-13
+license: MIT
+repository-code: "https://github.com/Ghazal-Ghajari/Internal-well-controls"
+authors:
+  - family-names: Ghajari
+    given-names: Ghazal
+  - family-names: Thirunarayan
+    given-names: Krishnaprasad
+  - family-names: Amsaad
+    given-names: Fathi
+preferred-citation:
+  type: article
+  title: "Internal well controls and the identifiability of perturbation responses in multiplexed single-cell screens"
+  authors:
+    - family-names: Ghajari
+      given-names: Ghazal
+    - family-names: Thirunarayan
+      given-names: Krishnaprasad
+    - family-names: Amsaad
+      given-names: Fathi
+  year: 2026
+  notes: "bioRxiv preprint; link to be added"
