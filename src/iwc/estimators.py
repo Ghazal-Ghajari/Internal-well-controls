@@ -131,8 +131,10 @@ def flag(Y1, info, min_controls):
     return out, fl
 
 
-def correct(Y, ref, method="signature", min_controls=5, nr=None, **kw):
-    """One call: 'well_mean' or 'signature' (responders called if `nr` is None). Returns (corrected, info)."""
+def correct(Y, ref, method="signature", min_controls=8, nr=None, **kw):
+    """One call: 'well_mean' or 'signature' (responders called if `nr` is None). Returns (corrected, info).
+    `min_controls`: entries with fewer other non-responders in their well are flagged (NaN). The paper uses 8 for
+    Tahoe-100M (about 50 lines per well) and 2 for Parse and OP3 (five or six cell types per well)."""
     if method == "well_mean":
         return well_mean(Y), {}
     if method != "signature":
