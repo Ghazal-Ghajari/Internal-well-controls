@@ -26,8 +26,8 @@ Each notebook writes its figures and tables to `results/cache/<notebook name>/`.
 | `aim2_model_simulation.ipynb` | First simulator (low-rank prototype) |
 | `aim2_model_simulation_v2.ipynb` | Main simulator, calibration of calls, misspecified simulator |
 | `aim2_model_real_data.ipynb` | Estimators on Parse and Tahoe-100M, two-part signature, independent tests |
-| `aim2_baselines.ipynb` | Comparison with ComBat, Harmony, RUV, scVI, a mixed model and the well mean; leakage theory; ComBat diagnosis |
-| `aim2_extend_analysis.ipynb` | OP3; all 14 Tahoe plates (first run); identifiability and variance test; registered confirmatory test (B20) and minimum number of internal controls (B26) |
+| `aim2_baselines.ipynb` | Comparison with ComBat, Harmony, RUV, scVI, a mixed model and the well mean; single-cell Harmony2 and scVI; leakage theory; ComBat diagnosis |
+| `aim2_extend_analysis.ipynb` | OP3; all 14 Tahoe plates (first run); identifiability and variance test; pre-specified held-out test (B20) and minimum number of internal controls (B26) |
 | `aim2_released_labels.ipynb` | **Final run of every 14-plate analysis with the released plate-13 labels** (threshold 8; variance test at 5): Figures 2 to 5 and S12, Tables 3, S18 to S20 and S24 to S27, the plate-13 checks (B37, B38), bootstrap intervals (B21c, B21d), the greedy layout search (B39), the semi-synthetic benchmark (B40, B40b) and the false-call rate of the responder rule (B41) |
 | `aim2_plate13_rerun.ipynb`, `aim2_plate13_min8.ipynb` | Sensitivity analysis: the same analyses with the DMSO labels of plate 13 swapped (B11/B12 and H11/H12), at thresholds 5 and 8; not used for the reported values |
 
@@ -45,7 +45,7 @@ Main-text figures and tables (folders under `results/cache/`):
 | Table 1 | `aim2_parse_shared_well_effect`, `aim2_tahoe_shared_well_effect`, `aim2_released_labels` (B32) | |
 | Table 2 | `aim2_baselines` | |
 | Table 3 | `aim2_released_labels` (B30c) | `table3_graph_released.csv` |
-| Table 4 | `aim2_extend_analysis` (B20, registered test) and `aim2_released_labels` (B21c) | |
+| Table 4 | `aim2_extend_analysis` (B20, pre-specified test) and `aim2_released_labels` (B21c) | |
 
 Supplementary figures:
 
@@ -68,7 +68,9 @@ Supplementary figures:
 
 **Mixed model and scVI.** Cells B1 to B7 at the end of `aim2_baselines.ipynb` add two baselines to Table 2: a linear mixed model with the well as a random effect (B1, B2) and scVI with the well as batch (B3 to B6), and redraw Figure S7 (B7). scVI runs in a separate Python environment that has `scvi-tools` (the paper used scvi-tools 1.4.2 with Python 3.11); set `SCVI_PY` in B3 to its Python. The fits run on a GPU if one is available (21 fits, about 3 minutes) and otherwise on the CPU (several hours).
 
-**Threshold for internal controls.** The Tahoe-100M threshold was raised from five to eight by a sensitivity analysis fixed in advance (B26, tag `prespec-min-controls`). The reported values come from `aim2_released_labels.ipynb`, which writes to `results/cache/aim2_released_min8/` (threshold 8) and `results/cache/aim2_released_var5/` (variance test, threshold 5); the registered confirmatory test (B20) and the variance test stay at five, as specified.
+**Single-cell Harmony2 and scVI (Table S31).** Cells C1 to C3 (B43) at the end of `aim2_baselines.ipynb`, run after B6 in the same kernel. C1 takes up to 150 random cells of each (well, line) entry of Tahoe plates 6 and 14 from the h5ad files; C2 fits Harmony2 (`harmonypy` 2.1.0, installed by the cell into the scVI environment) and scVI on single cells, with the well as batch, for the full plates and for the halves of the pair tests (28 fits, about one hour on a GPU; rerun the cell to resume); C3 scores the corrected cells with the Tahoe checks of Table 2 and writes `table_single_cell_harmony2_scvi.csv`.
+
+**Threshold for internal controls.** The Tahoe-100M threshold was raised from five to eight by a sensitivity analysis fixed in advance (B26, tag `prespec-min-controls`). The reported values come from `aim2_released_labels.ipynb`, which writes to `results/cache/aim2_released_min8/` (threshold 8) and `results/cache/aim2_released_var5/` (variance test, threshold 5); the pre-specified held-out test (B20) and the variance test stay at five, as specified.
 
 **Labels of plate 13.** The released Tahoe-100M metadata place the DMSO wells of plate 13 at B11 and B12 (H11 and H12 on the other 13 plates), and every link between the drugs and DMSO in the drug–position graph runs through this plate. A DMSO score suggested that the two pairs might be swapped, but it is confounded with position, and checks that do not depend on position did not decide between the two readings. All reported values use the released labels; the swap is a sensitivity analysis (`aim2_plate13_rerun.ipynb`, `aim2_plate13_min8.ipynb`; Supplementary Methods). Question to the data providers: https://huggingface.co/datasets/tahoebio/Tahoe-100M/discussions/10.
 
@@ -135,7 +137,7 @@ Related package: [donorvar](https://github.com/Ghazal-Ghajari/plate-perturbation
 
 ## Pre-specification
 
-The confirmatory test on Tahoe plates 4, 5 and 7 to 9 was fixed before it was run: commit `02bcb19` (26 October 2026, 21:05), tagged [`prespecification`](../../tree/prespecification). The same files were sent by e-mail to a co-author before the new plates were processed. The rule for the minimum number of internal controls is commit `1bc2550` (tag `prespec-min-controls`), and the rerun of the headline numbers commit `608b24b` (tag `recompute-threshold8`). Table S24 of the paper lists every analysis that was or was not specified in advance; the variance test was specified in the thesis proposal (criterion quoted in the Supplementary Methods).
+The pre-specified test on Tahoe plates 4, 5 and 7 to 9 was fixed before it was run: commit `02bcb19` (26 October 2026, 21:05), tagged [`prespecification`](../../tree/prespecification). The same files were sent by e-mail to a co-author before the new plates were processed. The rule for the minimum number of internal controls is commit `1bc2550` (tag `prespec-min-controls`), and the rerun of the headline numbers commit `608b24b` (tag `recompute-threshold8`). Table S24 of the paper lists every analysis that was or was not specified in advance; the variance test was specified in the thesis proposal (criterion quoted in the Supplementary Methods).
 
 ## Citation
 
