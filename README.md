@@ -27,8 +27,8 @@ Each notebook writes its figures and tables to `results/cache/<notebook name>/`.
 | `aim2_model_simulation_v2.ipynb` | Main simulator, calibration of calls, misspecified simulator |
 | `aim2_model_real_data.ipynb` | Estimators on Parse and Tahoe-100M, two-part signature, independent tests |
 | `aim2_baselines.ipynb` | Comparison with ComBat, Harmony, RUV, scVI, a mixed model and the well mean; single-cell Harmony2 and scVI; leakage theory; ComBat diagnosis |
-| `aim2_extend_analysis.ipynb` | OP3; all 14 Tahoe plates (first run); identifiability and variance test; pre-specified held-out test (B20) and minimum number of internal controls (B26) |
-| `aim2_released_labels.ipynb` | **Final run of every 14-plate analysis with the released plate-13 labels** (threshold 8; variance test at 5): Figures 2 to 5 and S12, Tables 3, S18 to S20 and S24 to S27, the plate-13 checks (B37, B38), bootstrap intervals (B21c, B21d), the greedy layout search (B39), the semi-synthetic benchmark (B40, B40b) and the false-call rate of the responder rule (B41) |
+| `aim2_extend_analysis.ipynb` | OP3; all 14 Tahoe plates (first run); identifiability and variance test; pre-specified held-out test (B20), minimum number of internal controls (B26) and the drug–position graph of OP3 (B45) |
+| `aim2_released_labels.ipynb` | **Final run of every 14-plate analysis with the released plate-13 labels** (threshold 8; variance test at 5): Figures 2 to 4, S12 and S15, Tables 3, S18 to S20 and S24 to S27, the plate-13 checks (B37, B38), bootstrap intervals (B21c, B21d), the greedy layout search (B39), the semi-synthetic benchmark (B40, B40b) and the false-call rate of the responder rule (B41) |
 | `aim2_plate13_rerun.ipynb`, `aim2_plate13_min8.ipynb` | Sensitivity analysis: the same analyses with the DMSO labels of plate 13 swapped (B11/B12 and H11/H12), at thresholds 5 and 8; not used for the reported values |
 
 `notebooks/fig1b_inert_size.csv` lists the inert cytokines and their response sizes from the companion paper (its Figure 1B); `aim2_parse_shared_well_effect.ipynb` and `aim2_model_real_data.ipynb` read it.
@@ -38,10 +38,9 @@ Main-text figures and tables (folders under `results/cache/`):
 | Figure | Notebook (cell) | Output file |
 |---|---|---|
 | 1 | schematic of a toy layout | `aim2_graph_toy.png` |
-| 2 | `aim2_released_labels` (B32) | `aim2_tahoe_shared_well_effect.png` |
-| 3 | `aim2_released_labels` (Figure 3 cell; panels B to D from `aim2_model_real_data`) | `independent_tests_released.png` |
-| 4 | `aim2_released_labels` (Figure 4 cell) | `aim2_tahoe_all_plates.png` in `aim2_released_min8/` |
-| 5 | `aim2_released_labels` (B30c) | `drug_position_graph_released.png` |
+| 2 | `aim2_released_labels` (cell headed "Figure 3", the number before the move of Fig. 2 to S15; panels B to D from `aim2_model_real_data`) | `independent_tests_released.png` |
+| 3 | `aim2_released_labels` (cell headed "Figure 4") | `aim2_tahoe_all_plates.png` in `aim2_released_min8/` |
+| 4 | `aim2_released_labels` (B30c) | `drug_position_graph_released.png` |
 | Table 1 | `aim2_parse_shared_well_effect`, `aim2_tahoe_shared_well_effect`, `aim2_released_labels` (B32) | |
 | Table 2 | `aim2_baselines` | |
 | Table 3 | `aim2_released_labels` (B30c) | `table3_graph_released.csv` |
@@ -65,8 +64,9 @@ Supplementary figures:
 | S12 | `aim2_released_labels` (B23c) | `variance_test.png` in `aim2_released_var5/` |
 | S13 | `aim2_extend_analysis` (B26) | `min_controls_sensitivity.png` |
 | S14 | `aim2_released_labels` (B39) | `layout_greedy.png` in `aim2_released_min8/` |
+| S15 | `aim2_released_labels` (B32) | `aim2_tahoe_shared_well_effect.png` |
 
-Supplementary tables come from the same notebooks; Table S28 (sensitivity to the responder calling rule) is cell B44 in `aim2_released_labels.ipynb` (`table_S28_calling_rule.csv` in `aim2_released_min8/`), and Table S31 is cells B43 in `aim2_baselines.ipynb`.
+Supplementary tables come from the same notebooks; Table S28 (sensitivity to the responder calling rule) is cell B44 in `aim2_released_labels.ipynb` (`table_S28_calling_rule.csv` in `aim2_released_min8/`), and Table S31 is cells B43 in `aim2_baselines.ipynb`. The drug–position graph of OP3 (Supplementary Note S1.7) is cell B45 at the end of `aim2_extend_analysis.ipynb`; it reads only the OP3 pseudobulk cache written by cell A0 and writes `op3_graph_summary.csv` to `results/cache/aim2_op3_graph/`.
 
 **Mixed model and scVI.** Cells B1 to B7 at the end of `aim2_baselines.ipynb` add two baselines to Table 2: a linear mixed model with the well as a random effect (B1, B2) and scVI with the well as batch (B3 to B6), and redraw Figure S7 (B7). scVI runs in a separate Python environment that has `scvi-tools` (the paper used scvi-tools 1.4.2 with Python 3.11); set `SCVI_PY` in B3 to its Python. The fits run on a GPU if one is available (21 fits, about 3 minutes) and otherwise on the CPU (several hours).
 
