@@ -2,7 +2,7 @@
 
 Code for the paper
 
-> Ghajari G., Thirunarayan K., Amsaad F. *Internal well controls and the identifiability of perturbation responses in multiplexed single-cell screens.* bioRxiv preprint (link to be added); submitted to IEEE Transactions on Computational Biology and Bioinformatics.
+> Ghajari G., Thirunarayan K., Amsaad F. *Internal well controls and the identifiability of perturbation responses in multiplexed single-cell screens.* bioRxiv preprint (link to be added).
 
 In multiplexed single-cell screens, several cell types or cell lines share a well. The paper shows that a technical signature shared by everything in a well is present in Parse PBMC and Tahoe-100M, and that the cell types that do not respond to a perturbation are internal controls for their own well. It then asks what a correction built on them removes, when the plain well mean leaks responses, and which shared responses the plate layout can separate from well effects at all (the drug–position graph, computed from the plate map alone).
 
@@ -12,7 +12,8 @@ In multiplexed single-cell screens, several cell types or cell lines share a wel
 src/iwc/     the estimators as a package (see Package)
 tests/       tests on simulated screens
 notebooks/   analysis notebooks (one per part of the paper, see below)
-scripts/     stand-alone scripts
+scripts/     stand-alone scripts (ComBat example, Figure 1)
+prespecified/ analysis cells whose criteria were fixed before the run (see Pre-specification)
 data/        small derived inputs (large data are downloaded, see below)
 ```
 
@@ -27,8 +28,10 @@ Each notebook writes its figures and tables to `results/cache/<notebook name>/`.
 | `aim2_model_simulation_v2.ipynb` | Main simulator, calibration of calls, misspecified simulator |
 | `aim2_model_real_data.ipynb` | Estimators on Parse and Tahoe-100M, two-part signature, independent tests |
 | `aim2_baselines.ipynb` | Comparison with ComBat, Harmony, RUV, scVI, a mixed model and the well mean; single-cell Harmony2 and scVI; leakage theory; ComBat diagnosis |
-| `aim2_extend_analysis.ipynb` | OP3; all 14 Tahoe plates (first run); identifiability and variance test; pre-specified held-out test (B20), minimum number of internal controls (B26) and the drug–position graph of OP3 (B45) |
-| `aim2_released_labels.ipynb` | **Final run of every 14-plate analysis with the released plate-13 labels** (threshold 8; variance test at 5): Figures 2 to 4, S12 and S15, Tables 3, S18 to S20 and S24 to S27, the plate-13 checks (B37, B38), bootstrap intervals (B21c, B21d), the greedy layout search (B39), the semi-synthetic benchmark (B40, B40b) and the false-call rate of the responder rule (B41) |
+| `aim2_extend_analysis.ipynb` | OP3; all 14 Tahoe plates (first run); identifiability and variance test; pre-specified held-out test (B20), minimum number of internal controls (B26), the drug–position graph of OP3 (B45), shrinkage on OP3 (B49), count-splitting feasibility (C2) and the less expressed genes (L1) |
+| `aim2_released_labels.ipynb` | **Final run of every 14-plate analysis with the released plate-13 labels** (threshold 8; variance test at 5): Figures 2 to 4, S12 and S15, Tables 3, S18 to S20 and S24 to S27, the plate-13 checks (B37, B38), bootstrap intervals (B21c, B21d), the greedy layout search (B39), the semi-synthetic benchmark (B40, B40b), the false-call rate of the responder rule (B41), the shrinkage estimators (B46 to B48), the robust signature (pilot C3, held-out test D1) and the coverage with missed responders (L2; post hoc L2b, L2c) |
+| `aim2_mixseq.ipynb` | Download and first look at MIX-Seq (C0, C4); robust signature, replication D2 |
+| `aim2_emeraldbay.ipynb` | Download and pseudobulks of EmeraldBay (E0 to E2); robust signature, replication D3; post hoc coverage analysis D3b |
 | `aim2_plate13_rerun.ipynb`, `aim2_plate13_min8.ipynb` | Sensitivity analysis: the same analyses with the DMSO labels of plate 13 swapped (B11/B12 and H11/H12), at thresholds 5 and 8; not used for the reported values |
 
 `notebooks/fig1b_inert_size.csv` lists the inert cytokines and their response sizes from the companion paper (its Figure 1B); `aim2_parse_shared_well_effect.ipynb` and `aim2_model_real_data.ipynb` read it.
@@ -37,14 +40,16 @@ Main-text figures and tables (folders under `results/cache/`):
 
 | Figure | Notebook (cell) | Output file |
 |---|---|---|
-| 1 | schematic of a toy layout | `aim2_graph_toy.png` |
-| 2 | `aim2_released_labels` (cell headed "Figure 3", the number before the move of Fig. 2 to S15; panels B to D from `aim2_model_real_data`) | `independent_tests_released.png` |
-| 3 | `aim2_released_labels` (cell headed "Figure 4") | `aim2_tahoe_all_plates.png` in `aim2_released_min8/` |
-| 4 | `aim2_released_labels` (B30c) | `drug_position_graph_released.png` |
+| 1 | `scripts/fig1_problem.py` (panel a, schematic; panel b, panel B of Figure S15 unchanged) | `fig1_problem.png` |
+| 2 | `aim2_released_labels` (cell headed "Figure 4") | `aim2_tahoe_all_plates.png` in `aim2_released_min8/` |
+| 3 | `aim2_released_labels` (B30c) | `drug_position_graph_released.png` |
 | Table 1 | `aim2_parse_shared_well_effect`, `aim2_tahoe_shared_well_effect`, `aim2_released_labels` (B32) | |
 | Table 2 | `aim2_baselines` | |
-| Table 3 | `aim2_released_labels` (B30c) | `table3_graph_released.csv` |
+| Table 3 | `aim2_released_labels` (D1), `aim2_mixseq` (D2), `aim2_emeraldbay` (D3) | |
 | Table 4 | `aim2_extend_analysis` (B20, pre-specified test) and `aim2_released_labels` (B21c) | |
+| Table 5 | `aim2_released_labels` (B30c) | `table3_graph_released.csv` |
+
+Cell headings such as "Figure 3" or "Figure 4" and file names such as `table3_graph_released.csv` keep the numbers of an earlier draft; the tables here give the current numbers.
 
 Supplementary figures:
 
@@ -65,8 +70,10 @@ Supplementary figures:
 | S13 | `aim2_extend_analysis` (B26) | `min_controls_sensitivity.png` |
 | S14 | `aim2_released_labels` (B39) | `layout_greedy.png` in `aim2_released_min8/` |
 | S15 | `aim2_released_labels` (B32) | `aim2_tahoe_shared_well_effect.png` |
+| S16 | schematic of a toy layout | `aim2_graph_toy.png` |
+| S17 | `aim2_released_labels` (cell headed "Figure 3"; panels B to D from `aim2_model_real_data`) | `independent_tests_released.png` |
 
-Supplementary tables come from the same notebooks; Table S28 (sensitivity to the responder calling rule) is cell B44 in `aim2_released_labels.ipynb` (`table_S28_calling_rule.csv` in `aim2_released_min8/`), and Table S31 is cells B43 in `aim2_baselines.ipynb`. The drug–position graph of OP3 (Supplementary Note S1.7) is cell B45 at the end of `aim2_extend_analysis.ipynb`; it reads only the OP3 pseudobulk cache written by cell A0 and writes `op3_graph_summary.csv` to `results/cache/aim2_op3_graph/`.
+Supplementary tables come from the same notebooks; Table S28 (sensitivity to the responder calling rule) is cell B44 in `aim2_released_labels.ipynb` (`table_S28_calling_rule.csv` in `aim2_released_min8/`), and Table S31 is cells B43 in `aim2_baselines.ipynb`. Tables S33 to S35 are the shrinkage estimators (B47, B48 in `aim2_released_labels.ipynb`; B49 in `aim2_extend_analysis.ipynb`); S36 and S37 are C3 and D1 (`aim2_released_labels.ipynb`); S38 is D2 (`aim2_mixseq.ipynb`); S39 is D3 and D3b (`aim2_emeraldbay.ipynb`); S41 is L1 (`aim2_extend_analysis.ipynb`); S42 is L2, L2b and L2c (`aim2_released_labels.ipynb`, after B40). The drug–position graph of OP3 (Supplementary Note S1.7) is cell B45 at the end of `aim2_extend_analysis.ipynb`; it reads only the OP3 pseudobulk cache written by cell A0 and writes `op3_graph_summary.csv` to `results/cache/aim2_op3_graph/`.
 
 **Mixed model and scVI.** Cells B1 to B7 at the end of `aim2_baselines.ipynb` add two baselines to Table 2: a linear mixed model with the well as a random effect (B1, B2) and scVI with the well as batch (B3 to B6), and redraw Figure S7 (B7). scVI runs in a separate Python environment that has `scvi-tools` (the paper used scvi-tools 1.4.2 with Python 3.11); set `SCVI_PY` in B3 to its Python. The fits run on a GPU if one is available (21 fits, about 3 minutes) and otherwise on the CPU (several hours).
 
@@ -92,7 +99,7 @@ The estimators and the layout check of the paper are also available as a small P
 simulated screens; the notebooks remain the record of the analyses in the paper).
 
 ```
-pip install git+https://github.com/Ghazal-Ghajari/Internal-well-controls@v0.1.0
+pip install git+https://github.com/Ghazal-Ghajari/Internal-well-controls@v0.2.0
 ```
 
 ```python
@@ -126,6 +133,8 @@ Run the tests with `pip install -e ".[test]"` and `pytest`.
 | Parse PBMC cytokine screen (10M cells) | Parse Biosciences, https://www.parsebiosciences.com/datasets/10-million-human-pbmcs-in-a-single-experiment/ |
 | Tahoe-100M | HuggingFace `tahoebio/Tahoe-100M`; h5ad files from the Arc Institute Virtual Cell Atlas bucket |
 | OP3 compound screen | GEO GSE279945 |
+| MIX-Seq (McFarland et al. 2020) | figshare, downloaded by cell C0 of `aim2_mixseq.ipynb` |
+| EmeraldBay | HuggingFace `tahoebio/EmeraldBay` (CC-BY-4.0), downloaded by cell E0 of `aim2_emeraldbay.ipynb` |
 
 ## Requirements
 
@@ -139,11 +148,11 @@ Related package: [donorvar](https://github.com/Ghazal-Ghajari/plate-perturbation
 
 ## Pre-specification
 
-The pre-specified test on Tahoe plates 4, 5 and 7 to 9 was fixed before it was run: commit `02bcb19` (26 October 2026, 21:05), tagged [`prespecification`](../../tree/prespecification). The same files were sent by e-mail to a co-author before the new plates were processed. The rule for the minimum number of internal controls is commit `1bc2550` (tag `prespec-min-controls`), and the rerun of the headline numbers commit `608b24b` (tag `recompute-threshold8`). Table S24 of the paper lists every analysis that was or was not specified in advance; the variance test was specified in the thesis proposal (criterion quoted in the Supplementary Methods).
+The pre-specified test on Tahoe plates 4, 5 and 7 to 9 was fixed before it was run: commit `02bcb19` (26 October 2026, 21:05), tagged [`prespecification`](../../tree/prespecification). The same files were sent by e-mail to a co-author before the new plates were processed. The rule for the minimum number of internal controls is commit `1bc2550` (tag `prespec-min-controls`), and the rerun of the headline numbers commit `608b24b` (tag `recompute-threshold8`). Later tests (B48, B49, C2, C3, D1 to D3, L1, L2) are in the folder `prespecified/`, each uploaded before it was run; the criteria in its header are the record (exceptions, all stated in the paper: the first shrinkage test, B47, was uploaded after its run, and a few criteria were adjusted on simulated data before the real run). Table S24 of the paper lists every analysis that was or was not specified in advance; the variance test was specified in the thesis proposal (criterion quoted in the Supplementary Methods).
 
 ## Citation
 
-Please cite the paper above (details to be added on publication) and this repository (`CITATION.cff`, release v0.1.0). An archived copy with a DOI will be on Zenodo before publication.
+Please cite the paper above (details to be added on publication) and this repository (`CITATION.cff`, release v0.2.0). An archived copy with a DOI will be on Zenodo before publication.
 
 ## License
 
