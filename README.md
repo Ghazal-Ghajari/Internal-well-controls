@@ -29,7 +29,7 @@ Each notebook writes its figures and tables to `results/cache/<notebook name>/`.
 | `aim2_model_real_data.ipynb` | Estimators on Parse and Tahoe-100M, two-part signature, independent tests |
 | `aim2_baselines.ipynb` | Comparison with ComBat, Harmony, RUV, scVI, a mixed model and the well mean; single-cell Harmony2 and scVI; leakage theory; ComBat diagnosis |
 | `aim2_extend_analysis.ipynb` | OP3; all 14 Tahoe plates (first run); identifiability and variance test; pre-specified held-out test (B20), minimum number of internal controls (B26), the drug–position graph of OP3 (B45), shrinkage on OP3 (B49), count-splitting feasibility (C2) and the less expressed genes (L1) |
-| `aim2_released_labels.ipynb` | **Final run of every 14-plate analysis with the released plate-13 labels** (threshold 8; variance test at 5): Figures 2 to 4, S12 and S15, Tables 3, S18 to S20 and S24 to S27, the plate-13 checks (B37, B38), bootstrap intervals (B21c, B21d), the greedy layout search (B39), the semi-synthetic benchmark (B40, B40b), the false-call rate of the responder rule (B41), the shrinkage estimators (B46 to B48), the robust signature (pilot C3, held-out test D1) and the coverage with missed responders (L2; post hoc L2b, L2c) |
+| `aim2_released_labels.ipynb` | **Final run of every 14-plate analysis with the released plate-13 labels** (threshold 8; variance test at 5): Figures 2, 3, S12, S14, S15 and S17, Table 5, parts of Tables 1, 3 and 4, Tables S18 to S20 and S26 to S29, the plate-13 checks (B37, B38), bootstrap intervals (B21c, B21d), the greedy layout search (B39), the semi-synthetic benchmark (B40, B40b), the false-call rate of the responder rule (B41), the shrinkage estimators (B46 to B48), the robust signature (pilot C3, held-out test D1) and the coverage with missed responders (L2; post hoc L2b, L2c) |
 | `aim2_mixseq.ipynb` | Download and first look at MIX-Seq (C0, C4); robust signature, replication D2 |
 | `aim2_emeraldbay.ipynb` | Download and pseudobulks of EmeraldBay (E0 to E2); robust signature, replication D3; post hoc coverage analysis D3b |
 | `aim2_plate13_rerun.ipynb`, `aim2_plate13_min8.ipynb` | Sensitivity analysis: the same analyses with the DMSO labels of plate 13 swapped (B11/B12 and H11/H12), at thresholds 5 and 8; not used for the reported values |
@@ -99,7 +99,7 @@ The estimators and the layout check of the paper are also available as a small P
 simulated screens; the notebooks remain the record of the analyses in the paper).
 
 ```
-pip install git+https://github.com/Ghazal-Ghajari/Internal-well-controls@v0.2.0
+pip install git+https://github.com/Ghazal-Ghajari/Internal-well-controls@v0.1.0
 ```
 
 ```python
@@ -152,7 +152,7 @@ The pre-specified test on Tahoe plates 4, 5 and 7 to 9 was fixed before it was r
 
 ## Citation
 
-Please cite the paper above (details to be added on publication) and this repository (`CITATION.cff`, release v0.2.0). An archived copy with a DOI will be on Zenodo before publication.
+Please cite the paper above (details to be added on publication) and this repository (`CITATION.cff`, release v0.1.0). An archived copy with a DOI will be on Zenodo before publication.
 
 ## License
 
