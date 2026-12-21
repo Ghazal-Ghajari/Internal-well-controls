@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 (2026-12-21)
+
+Analyses added for the revised paper (Annals of Applied Statistics submission). The `iwc` package is unchanged.
+
+- Robust (Huber) well signature that needs no responder calls: pilot C3 and held-out test D1
+  (`aim2_released_labels.ipynb`), replications D2 on MIX-Seq (`aim2_mixseq.ipynb`) and D3 on EmeraldBay
+  (`aim2_emeraldbay.ipynb`, with the post hoc coverage analysis D3b).
+- Shrinkage estimators B46 to B49 and the count-splitting feasibility check C2.
+- Less expressed genes (L1, `aim2_extend_analysis.ipynb`) and coverage of the intervals when the masks miss
+  responders (L2, with post hoc L2b and L2c, `aim2_released_labels.ipynb`).
+- Folder `prespecified/`: the cells whose criteria were fixed before they were run, each uploaded before its run
+  (B47 after; see the paper, Table S24).
+- `scripts/fig1_problem.py`: Figure 1.
+- README: figure and table numbers of the revised paper; new data sets.
+
 ## 0.1.0 (2026-12-13)
 
 First release, for the paper *Internal well controls and the identifiability of perturbation responses in

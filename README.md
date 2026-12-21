@@ -2,7 +2,7 @@
 
 Code for the paper
 
-> Ghajari G., Thirunarayan K., Amsaad F. *Internal well controls and the identifiability of perturbation responses in multiplexed single-cell screens.* bioRxiv preprint (link to be added).
+> Ghajari G., Thirunarayan K., Amsaad F. *Internal Well Controls and the Identifiability of Perturbation Responses in Multiplexed Single-Cell Screens.* bioRxiv preprint (link to be added).
 
 In multiplexed single-cell screens, several cell types or cell lines share a well. The paper shows that a technical signature shared by everything in a well is present in Parse PBMC and Tahoe-100M, and that the cell types that do not respond to a perturbation are internal controls for their own well. It then asks what a correction built on them removes, when the plain well mean leaks responses, and which shared responses the plate layout can separate from well effects at all (the drug–position graph, computed from the plate map alone).
 

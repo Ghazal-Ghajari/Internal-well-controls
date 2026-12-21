@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it and the paper below."
 title: "internal-well-controls: code and the iwc package"
-version: 0.1.0
-date-released: 2026-12-13
+version: 0.2.0
+date-released: 2026-12-21
 license: MIT
 repository-code: "https://github.com/Ghazal-Ghajari/Internal-well-controls"
 authors:
@@ -14,7 +14,7 @@ authors:
     given-names: Fathi
 preferred-citation:
   type: article
-  title: "Internal well controls and the identifiability of perturbation responses in multiplexed single-cell screens"
+  title: "Internal Well Controls and the Identifiability of Perturbation Responses in Multiplexed Single-Cell Screens"
   authors:
     - family-names: Ghajari
       given-names: Ghazal

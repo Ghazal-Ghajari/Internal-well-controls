@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "internal-well-controls"
-version = "0.1.0"
+version = "0.2.0"
 description = "Separate shared well effects from perturbation responses in multiplexed single-cell screens, flag what cannot be separated, and check which layouts make shared responses identifiable."
 readme = "README.md"
 license = {text = "MIT"}
