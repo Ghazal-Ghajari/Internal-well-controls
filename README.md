@@ -95,7 +95,7 @@ python scripts/combat_singular_design_mre.py
 
 ## Package
 
-The estimators and the layout check of the paper are also available as a small Python package, `iwc` (13 tests with pytest on
+The estimators and the layout check of the paper are also available as a small Python package, `iwc` (17 tests with pytest on
 simulated screens; the notebooks remain the record of the analyses in the paper).
 
 ```
@@ -109,6 +109,7 @@ import iwc
 Y1, info = iwc.correct(Y, ref, method="signature", min_controls=8)   # NaN = flagged; the paper uses 8 for Tahoe-100M, 2 for Parse and OP3
 R = iwc.treated_median_reference(Y1, ref)                              # or iwc.contrast(Y1, ref) for the DMSO reference
 Y_wm = iwc.well_mean(Y)                                                # the simplest internal-control estimator
+Y_rb, info = iwc.correct(Y, ref, method="robust", B=info["B"])          # robust version: no responder calls (slopes optional)
 
 # Is a layout able to separate a shared drug response from the position? (edges = one per well)
 iwc.summarize_layout([("drugA", "B3"), ("drugA", "C5"), ("DMSO", "C5")], ref_keys={"DMSO"})
@@ -119,6 +120,7 @@ iwc.summarize_layout([("drugA", "B3"), ("drugA", "C5"), ("DMSO", "C5")], ref_key
 | `well_mean` | Leave-one-out mean of the other cell types of the well, removed with slope one |
 | `discover_responders` | Responder calls within each unit, refined with a low-rank well effect |
 | `signature`, `flag`, `correct` | Signature from the other non-responders, per-gene slopes; entries with too few internal controls are flagged |
+| `robust_signature` (`correct(..., method="robust")`) | Robust version without responder calls: leave-one-out Huber signature over all cell types of the well, with its variance; (well, gene) values with too many outlying cell types are left uncorrected and flagged |
 | `decompose`, `cross_fitted_g`, `correct_gt` | Shared drug response `g` and position effect `t` across plates, `g` cross-fitted from other plates |
 | `drug_position_graph`, `resistance_to_anchors`, `summarize_layout` | Connectedness of drugs to the controls and effective resistance |
 | `predicted_leakage`, `mean_response_norm` | Leakage of the well mean into the internal controls |
@@ -148,7 +150,7 @@ Related package: [donorvar](https://github.com/Ghazal-Ghajari/plate-perturbation
 
 ## Pre-specification
 
-The pre-specified test on Tahoe plates 4, 5 and 7 to 9 was fixed before it was run: commit `02bcb19` (26 October 2026, 21:05), tagged [`prespecification`](../../tree/prespecification). The same files were sent by e-mail to a co-author before the new plates were processed. The rule for the minimum number of internal controls is commit `1bc2550` (tag `prespec-min-controls`), and the rerun of the headline numbers commit `608b24b` (tag `recompute-threshold8`). Later tests (B48, B49, C2, C3, D1 to D3, L1, L2) are in the folder `prespecified/`, each uploaded before it was run; the criteria in its header are the record (exceptions, all stated in the paper: the first shrinkage test, B47, was uploaded after its run, and a few criteria were adjusted on simulated data before the real run). Table S24 of the paper lists every analysis that was or was not specified in advance; the variance test was specified in the thesis proposal (criterion quoted in the Supplementary Methods).
+The pre-specified test on Tahoe plates 4, 5 and 7 to 9 was fixed before it was run: commit `02bcb19` (26 October 2026, 21:05), tagged [`prespecification`](../../tree/prespecification). The same files were sent by e-mail to a co-author before the new plates were processed. The rule for the minimum number of internal controls is commit `1bc2550` (tag `prespec-min-controls`), and the rerun of the headline numbers commit `608b24b` (tag `recompute-threshold8`). Later tests (B48, B49, C2, C3, D1 to D3, L1, L2, P1) are in the folder `prespecified/`, each uploaded before it was run; the criteria in its header are the record (exceptions, all stated in the paper: the first shrinkage test, B47, was uploaded after its run, and a few criteria were adjusted on simulated data before the real run). Table S24 of the paper lists every analysis that was or was not specified in advance; the variance test was specified in the thesis proposal (criterion quoted in the Supplementary Methods).
 
 ## Citation
 
