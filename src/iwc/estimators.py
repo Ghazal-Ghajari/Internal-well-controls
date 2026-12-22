@@ -1,4 +1,5 @@
-"""Within-well estimators: the well mean and the signature estimator (masks, per-gene slopes, flags)."""
+"""Within-well estimators: the well mean, the signature estimator (masks, per-gene slopes, flags) and its robust
+version (Huber, no responder calls)."""
 import numpy as np
 
 
@@ -123,6 +124,92 @@ def signature(Y, nr, ridge=1e-2):
     return Y1, dict(Y0=Y0, ok=ok, B=B, P=P, n_other=n_other)
 
 
+# ---------------------------------------------------------------- robust signature (no responder calls)
+def _safe_b(B):
+    return np.where(np.abs(B) > 0.2, B, np.where(B < 0, -0.2, 0.2))
+
+
+def _robust_sigma(Y0u, B, obsu):
+    """Noise SD of each cell type and gene on one unit: 1.4826 x median over wells of |y - b s0|,
+    with s0 the median over cell types of y / b in each well."""
+    Yb = np.where(obsu[..., None], Y0u / _safe_b(B)[None], np.nan)
+    s0 = np.nanmedian(Yb, 1)                                             # [K, G]
+    r = np.where(obsu[..., None], np.abs(Y0u - B[None] * s0[:, None]), np.nan)
+    sig = 1.4826 * np.nanmedian(r, 0)                                    # [C, G]
+    sig = np.where(np.isnan(sig), np.nanmedian(sig), sig)
+    return np.maximum(sig, 0.1 * np.nanmedian(sig))
+
+
+def _huber_weights(Yw, Bw, Sw, k, n_iter):
+    """Weighted Huber M-estimate of s over the cell types of one well; returns s [G] and a_j = w_j b_j / sigma_j^2."""
+    s = np.median(Yw / _safe_b(Bw), 0)
+    for _ in range(n_iter):
+        r = (Yw - Bw * s) / Sw
+        w = np.where(np.abs(r) <= k, 1.0, k / np.maximum(np.abs(r), 1e-12))
+        a = w * Bw / Sw ** 2
+        s = (a * Yw).sum(0) / np.maximum((a * Bw).sum(0), 1e-12)
+    r = (Yw - Bw * s) / Sw
+    w = np.where(np.abs(r) <= k, 1.0, k / np.maximum(np.abs(r), 1e-12))
+    return s, w * Bw / Sw ** 2
+
+
+def _robust_well(Yw, Bw, Sw, k, z, n_iter):
+    """Leave-one-out robust correction of every cell type of one well (exact for the final IRLS weights).
+    Returns corrected [n, G], variance of s^(-c) [n, G] and the share f [G] of cell types with |residual| > z SDs."""
+    s, a = _huber_weights(Yw, Bw, Sw, k, n_iter)
+    den = (a * Bw).sum(0)
+    d_c = np.maximum(den[None] - a * Bw, 1e-12)
+    s_loo = s[None] - a * (Yw - Bw * s[None]) / d_c
+    V = ((a ** 2 * Sw ** 2).sum(0)[None] - a ** 2 * Sw ** 2) / d_c ** 2
+    f = (np.abs((Yw - Bw * s) / Sw) > z).mean(0)
+    return Yw - Bw * s_loo, V, f
+
+
+def robust_signature(Y, B=None, nr=None, k=1.345, z=3.0, max_share=0.40, n_iter=20, min_types=3):
+    """Robust signature estimator, which needs no responder calls (the paper's robust version).
+
+    For each well and gene, the shared signature s is the weighted Huber M-estimate (tuning constant `k`) over the
+    observed cell types of y_c = b_c s + e_c, sd(e_c) = sigma_c, with sigma_c per unit, cell type and gene from the
+    median absolute residual over wells. Each entry is corrected with the leave-one-out signature,
+    x_c - b_c s^(-c), exact for the final weights; its variance is sigma_c^2 + b_c^2 V^(-c).
+    A (well, gene) where more than `max_share` of the cell types lie more than `z` SDs from the fit is left
+    uncorrected and flagged (too many responders for the robust fit); wells with fewer than `min_types` observed
+    cell types are left uncorrected and flagged as well.
+
+    B: per-gene slopes [C, G] (e.g. info["B"] of `signature`, as in the paper); default 1 (no slopes).
+    nr: optional non-responder mask, used only to centre each cell type (as in the paper's run); by default each
+    (unit, cell type, gene) is centred at its median over wells, so that no responder calls are needed.
+    Returns (corrected array, info) with info keys Y0, B, sigma [D, C, G], V [D, K, C, G], share [D, K, G] and
+    gene_flags [D, K, G] (True = left uncorrected)."""
+    obs = _obs(Y)
+    D, K, C, G = Y.shape
+    if nr is not None:
+        Y0 = np.nan_to_num(centre(Y, nr & obs))
+    else:
+        Y0 = np.nan_to_num(Y - np.nanmedian(Y, axis=1, keepdims=True))
+    B = np.ones((C, G)) if B is None else np.asarray(B, float)
+    Y1 = Y0.copy()
+    V = np.full(Y.shape, np.nan)
+    share = np.full((D, K, G), np.nan)
+    gflag = np.ones((D, K, G), bool)
+    sigma = np.empty((D, C, G))
+    for d in range(D):
+        sigma[d] = _robust_sigma(Y0[d], B, obs[d])
+        for kk in range(K):
+            L = np.where(obs[d, kk])[0]
+            if len(L) < min_types:
+                continue
+            corr, v, f = _robust_well(Y0[d, kk, L], B[L], sigma[d, L], k, z, n_iter)
+            bad = f > max_share
+            corr[:, bad] = Y0[d, kk][L][:, bad]
+            Y1[d, kk, L] = corr
+            V[d, kk, L] = v
+            share[d, kk] = f
+            gflag[d, kk] = bad
+    Y1[~obs] = np.nan
+    return Y1, dict(Y0=Y0, B=B, sigma=sigma, V=V, share=share, gene_flags=gflag)
+
+
 def flag(Y1, info, min_controls):
     """Set entries with fewer than `min_controls` internal controls to NaN. Returns (flagged array, flag mask)."""
     fl = info["n_other"] < min_controls
@@ -131,14 +218,17 @@ def flag(Y1, info, min_controls):
     return out, fl
 
 
-def correct(Y, ref, method="signature", min_controls=8, nr=None, **kw):
-    """One call: 'well_mean' or 'signature' (responders called if `nr` is None). Returns (corrected, info).
-    `min_controls`: entries with fewer other non-responders in their well are flagged (NaN). The paper uses 8 for
-    Tahoe-100M (about 50 lines per well) and 2 for Parse and OP3 (five or six cell types per well)."""
+def correct(Y, ref, method="signature", min_controls=8, nr=None, B=None, **kw):
+    """One call: 'signature' (responders called if `nr` is None), 'robust' (no responder calls; see
+    `robust_signature`, which takes `B` and its own keyword arguments) or 'well_mean'. Returns (corrected, info).
+    `min_controls` (signature only): entries with fewer other non-responders in their well are flagged (NaN). The
+    paper uses 8 for Tahoe-100M (about 50 lines per well) and 2 for Parse and OP3 (five or six cell types per well)."""
     if method == "well_mean":
         return well_mean(Y), {}
+    if method == "robust":
+        return robust_signature(Y, B=B, nr=nr, **kw)
     if method != "signature":
-        raise ValueError("method must be 'signature' or 'well_mean'")
+        raise ValueError("method must be 'signature', 'robust' or 'well_mean'")
     nr = discover_responders(Y, ref, **kw) if nr is None else nr
     Y1, info = signature(Y, nr)
     Y1, fl = flag(Y1, info, min_controls)
